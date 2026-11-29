@@ -1,8 +1,12 @@
 # WiFi Auto
 
+**By Mostafa Mohamed (ALX-ZORO)** · https://github.com/alx-zoro-304
+
 **WiFi Auto** is a free, open-source Python desktop tool that finds open (passwordless) WiFi networks near you, connects to the one you pick, scans the devices on it, and then works through the scanned devices' MAC addresses until your internet connection passes a live test. Everything runs from a single Python file: no external tools, no drivers to install.
 
 **Download and full docs:** https://alx-zoro-304.github.io/WiFiAuto/
+
+**Standalone app (no Python needed):** download `WiFiAuto-Windows.exe` or `WiFiAuto-Linux` from [GitHub Releases](https://github.com/alx-zoro-304/WiFiAuto/releases/latest) and run it - nothing to install.
 
 ## Features
 
@@ -65,6 +69,8 @@ WiFi Auto is made for networks you own or are allowed to use. Using it on networ
 - مكتبة `requests` اختيارية للفحص الأونلاين: `pip install requests`
 
 ### التشغيل
+
+**نسخة جاهزة من غير بايثون:** حمّل `WiFiAuto-Windows.exe` أو `WiFiAuto-Linux` من [صفحة الإصدارات](https://github.com/alx-zoro-304/WiFiAuto/releases/latest) وشغّلها على طول - مش محتاج تثبت أي حاجة.
 
 1. حمل أحدث نسخة من [صفحة المشروع](https://alx-zoro-304.github.io/WiFiAuto/) أو اعمل clone للريبو.
 2. ويندوز: انقر نقراً مزدوجاً على `tool/start.bat`. لينكس: شغل `tool-linux/start_wifi_auto.sh`.
