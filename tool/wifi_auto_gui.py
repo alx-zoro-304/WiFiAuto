@@ -36,6 +36,24 @@ from tkinter import filedialog, messagebox, ttk
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from updater import start_update_check
 
+# Frozen-build support (PyInstaller): when this exe is launched with
+# WIFI_AUTO_RUN_SCRIPT set, run that Python script inside this process and
+# exit (the MikrotikSploit tab normally re-runs sys.executable, which is the
+# exe itself in a frozen build). No effect in normal source runs.
+_frozen_run = os.environ.pop("WIFI_AUTO_RUN_SCRIPT", None)
+if _frozen_run:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(_frozen_run)))
+    sys.argv = [_frozen_run]
+    if sys.stdin is None:
+        try:
+            sys.stdin = open(0)
+        except OSError:
+            pass
+    with open(_frozen_run, "rb") as _fh:
+        exec(compile(_fh.read(), _frozen_run, "exec"),
+             {"__name__": "__main__", "__file__": _frozen_run})
+    sys.exit(0)
+
 APP_TITLE = "WiFi Auto"
 APP_VERSION = "2.4"
 DEVELOPER = "ALX-ZORO"
@@ -58,9 +76,16 @@ COL_LOG_BG = "#0E1017"      # log area
 SNIFF_SECONDS = 10
 PING_WAIT_SECONDS = 10
 EMPTY_ROUNDS_LIMIT = 5
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    # PyInstaller one-file: bundled data (MikrotikSploit) lives in the
+    # temporary _MEI dir; user files (report.txt) go next to the exe.
+    BUNDLE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+    SCRIPT_DIR = os.path.dirname(sys.executable)
+else:
+    BUNDLE_DIR = os.path.dirname(os.path.abspath(__file__))
+    SCRIPT_DIR = BUNDLE_DIR
 REPORT_PATH = os.path.join(SCRIPT_DIR, "report.txt")
-MIKROTIK_DIR = os.path.join(SCRIPT_DIR, "MikrotikSploit")
+MIKROTIK_DIR = os.path.join(BUNDLE_DIR, "MikrotikSploit")
 
 ANSI_COLORS = {
     "30": "#0E1017", "31": "#EF4444", "32": "#10B981", "33": "#F59E0B",
@@ -1379,6 +1404,11 @@ class WiFiAutoApp:
         try:
             env = dict(os.environ)
             env["PYTHONUNBUFFERED"] = "1"
+            if getattr(sys, "frozen", False):
+                # In the frozen exe, sys.executable is the app itself; ask it
+                # to run the target script instead of the GUI (see top).
+                env["WIFI_AUTO_RUN_SCRIPT"] = os.path.join(MIKROTIK_DIR, cmd[-1])
+                cmd = [sys.executable]
             self.mikrotik_proc = subprocess.Popen(
                 cmd, cwd=MIKROTIK_DIR, stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
