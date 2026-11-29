@@ -1,64 +1,79 @@
-# WiFi Auto — Official Website & Update Server
+# WiFi Auto
 
-الموقع الرسمي لأداة **WiFi Auto** و **MAC Changer Pro** من تطوير **ALX-ZORO**.
-يُنشر على GitHub Pages، ويُستخدم كخادم تحديثات: أي تغيير في `version.json`
-يُشعر الأدوات المثبتة على أجهزة المستخدمين بوجود نسخة جديدة تلقائياً.
+**WiFi Auto** is a free, open-source Python desktop tool that finds open (passwordless) WiFi networks near you, connects to the one you pick, scans the devices on it, and then works through the scanned devices' MAC addresses until your internet connection passes a live test. Everything runs from a single Python file: no external tools, no drivers to install.
 
-## البنية
+**Download and full docs:** https://alx-zoro-304.github.io/WiFiAuto/
+
+## Features
+
+- Scans for open WiFi networks and connects with one click (Windows and Linux)
+- Deep network scan: sweeps the whole subnet in repeated rounds to catch slow devices
+- Automatic MAC mode: tries the scanned devices' MAC addresses one by one until the internet test (ping) passes, then keeps the working one
+- Standalone MAC Changer Pro tool (Python script and a ready Windows .exe)
+- Built-in auto-update: the app checks for a new version on startup and asks before installing
+- Dark themed tkinter GUI, English and Arabic interface
+- Self-contained: pure-Python pings and inline system commands, nothing else to install beyond Python 3
+
+## Requirements
+
+- Python 3 with tkinter (included with most Python installs)
+- Windows: run as Administrator. Linux: run with sudo (uses NetworkManager `nmcli` and `ip`)
+- `requests` only if you want the optional online checks: `pip install requests`
+
+## Quick start
+
+1. Download the latest package from the [project page](https://alx-zoro-304.github.io/WiFiAuto/) or clone this repo.
+2. Windows: double-click `tool/start.bat`. Linux: run `tool-linux/start_wifi_auto.sh`.
+3. Pick an open network, press Start, and let it find a working connection.
+
+## Repo layout
 
 ```
-├── index.html          # الموقع (إنجليزي/عربي)
-├── src/                # JS + CSS (Vite + Tailwind v4)
-├── public/             # icon, manifest, service worker
-│   └── downloads/      # يتم توليدها من tool/ وقت البناء
-├── tool/               # ملفات الأداة الفعلية (مصدر الحزمة)
-│   ├── wifi_auto_gui.py
-│   ├── mac_changer_pro.py
-│   ├── updater.py      # نظام التحديث داخل الأداة
-│   ├── start.bat / start_changer.bat
-│   └── MAC-Address-Tool.exe
-├── version.json        # ⭐ الملف الذي يحرّك نظام التحديث
-├── scripts/sync-tool.sh
-└── .github/workflows/deploy.yml   # نشر تلقائي على Pages
+index.html + src/ + public/   # the landing page (Vite + Tailwind), auto-published with GitHub Pages
+tool/                         # Windows package: wifi_auto_gui.py, mac_changer_pro.py, updater.py, start scripts, .exe
+tool-linux/                   # Linux package: same tools with .sh launchers and .desktop icons
+version.json                  # what the app's auto-update reads to know a new version exists
+scripts/                      # build and sync scripts
 ```
 
-## طريقة إصدار نسخة جديدة (3 خطوات)
+## Legal note
 
-1. **عدّل `version.json`**: ارفع رقم `current_version` (مثال `2.1`) وأضف بنداً
-   في `changelog` (بالعربي والإنجليزي).
-2. **حدّث الملفات في `tool/`** ثم `npm run build` للتجربة محلياً.
-3. **ارفع للـ GitHub** — الـ workflow يبني وينشر تلقائياً، والأدوات عند
-   المستخدمين ستكتشف التحديث في أول تشغيل وتسألهم هل يريدون التثبيت.
+WiFi Auto is made for networks you own or are allowed to use. Using it on networks without permission may be against the law where you live. You are responsible for how you use it.
 
-> ملاحظة: كل ملف في `tool/` يُنسخ تلقائياً إلى `downloads/` وقت البناء،
-> والحزمة `WiFiAuto_v2.zip` تُبنى من نفس المجلد.
+---
 
-## الرفع لأول مرة (GitHub) — تم بالفعل ✅
+## WiFi Auto (بالعربي)
 
-الموقع منشور حي على: **https://alx-zoro-304.github.io/WiFiAuto/**
+**WiFi Auto** أداة بايثون مجانية ومفتوحة المصدر للكمبيوتر: بتدور على شبكات الواي فاي المفتوحة (من غير باسورد) اللي حواليك، بتتصل بالشبكة اللي تختارها، بتفحص الأجهزة اللي عليها، وبعدين بتجرب عناوين MAC بتاعة الأجهزة دي واحد ورا التاني لحد ما النت يشتغل فعلاً. كل حاجة شغالة من ملف بايثون واحد: من غير برامج خارجية ولا تعريفات.
 
-النشر الحالي: فرع `gh-pages` (يحتوي مخرجات البناء) — يُحدَّث يدوياً بـ:
+**التحميل والشرح الكامل:** https://alx-zoro-304.github.io/WiFiAuto/
 
-```bash
-./scripts/sync-tool.sh && npm run build
-git branch -D gh-pages 2>/dev/null; git checkout --orphan gh-pages
-git rm -qrf . && cp -r dist/* . && touch .nojekyll
-git add -A && git commit -m "deploy" && git push -f origin gh-pages
-git checkout main
-```
+### المميزات
 
-> ⚠️ ملف `.github/workflows/deploy.yml` (النشر التلقائي مع كل push) جاهز
-> محفوظ في `~/.config/opencode` مؤقتاً، ويُستعاد ليفعل النشر التلقائي بعد
-> إضافة صلاحية `workflow` للـ token عبر `gh auth refresh -s workflow`.
+- بحث عن الشبكات المفتوحة واتصال بضغطة واحدة (ويندوز ولينكس)
+- فحص عميق للشبكة: بيمسح كل العناوين في جولات متكررة عشان يلتقط الأجهزة البطيئة
+- وضع MAC تلقائي: بيجرب عناوين الأجهزة المكتشفة بالترتيب لحد ما اختبار النت (ping) ينجح
+- أداة MAC Changer Pro مستقلة (سكربت بايثون + نسخة exe جاهزة للويندوز)
+- تحديث تلقائي مدمج: البرنامج بيفحص وجود نسخة جديدة عند التشغيل ويسألك قبل التثبيت
+- واجهة داكنة أنيقة بـ tkinter، بالعربي والإنجليزي
+- البرنامج كامل بذاته: ping نصي بالكامل داخل بايثون
 
-> ⚠️ إذا غيّرت اسم الريبو عن `WiFiAuto`، عدّل الروابط في:
-> `tool/updater.py` (السطران UPDATE_URL و DOWNLOAD_BASE) و `version.json` (homepage).
+### المتطلبات
 
-## التطوير محلياً
+- Python 3 مع tkinter (موجود مع أغلب نسخ بايثون)
+- ويندوز: شغل كمسؤول (Administrator). لينكس: شغل بصلاحيات root (sudo)
+- مكتبة `requests` اختيارية للفحص الأونلاين: `pip install requests`
 
-```bash
-npm install
-npm run dev        # معاينة حية
-./scripts/sync-tool.sh && npm run build   # بناء + مزامنة downloads
-npm run preview    # معاينة البناء النهائي
-```
+### التشغيل
+
+1. حمل أحدث نسخة من [صفحة المشروع](https://alx-zoro-304.github.io/WiFiAuto/) أو اعمل clone للريبو.
+2. ويندوز: انقر نقراً مزدوجاً على `tool/start.bat`. لينكس: شغل `tool-linux/start_wifi_auto.sh`.
+3. اختر شبكة مفتوحة واضغط Start وسيبه يكمل.
+
+### ملاحظة قانونية
+
+الأداة معمولة للشبكات اللي تملكها أو مسموح لك باستخدامها. استخدامها على شبكات من غير إذن ممكن يكون مخالف للقانون عندك، وأنت المسؤول عن طريقة استخدامك.
+
+## License
+
+MIT - see [LICENSE](LICENSE).
