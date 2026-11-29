@@ -1,0 +1,68 @@
+name: Build standalone executables
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: WiFiAuto-Windows.exe
+            sep: ";"
+          - os: ubuntu-latest
+            asset: WiFiAuto-Linux
+            sep: ":"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Tk (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip pyinstaller requests colorama bs4
+      - name: Build executable
+        shell: bash
+        run: |
+          cd tool
+          pyinstaller --noconfirm --clean --onefile --windowed \
+            --name WiFiAuto \
+            --add-data "MikrotikSploit${{ matrix.sep }}MikrotikSploit" \
+            --hidden-import requests --hidden-import bs4 --hidden-import colorama \
+            wifi_auto_gui.py
+      - name: Rename artifact
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            mv tool/dist/WiFiAuto.exe "tool/dist/${{ matrix.asset }}"
+          else
+            chmod +x tool/dist/WiFiAuto
+            mv tool/dist/WiFiAuto "tool/dist/${{ matrix.asset }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: tool/dist/${{ matrix.asset }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Attach executables to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**/*
