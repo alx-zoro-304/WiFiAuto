@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alx-zoro-304.github.io/WiFiAuto/sitemap.xml
